@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23111026'/%3E%3Cpath d='M15 17h9.5L32 39.5 39.5 17H49L36.6 48h-9.2z' fill='%238b7cf7'/%3E%3C/svg%3E">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Venti Client</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Venti Client: a clean visual and quality-of-life client for Minecraft 1.21.11 and 26.2, built on Fabric. Client-side only, no cheats.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of bands; the hero pairs the pitch with a working copy of the in-game menu, which doubles as the module browser. */
+:root {
+  --bg: #0d0c1f;
+  --surface: #15142e;
+  --surface-2: #1c1b3a;
+  --line: #2b2952;
+  --fg: #eceaff;
+  --muted: #a19fc9;
+  --accent: #8b7cf7;
+  --accent-soft: rgba(139, 124, 247, 0.16);
+  --accent-ink: #0d0c1f;
+  --sung: #c9c1ff;
+  --ok: #5be37d;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f3fb; --surface: #ffffff; --surface-2: #eeecf9; --line: #dcd9ef;
+    --fg: #1a1838; --muted: #5d5a84; --accent: #6553e6; --accent-soft: rgba(101, 83, 230, 0.12);
+    --accent-ink: #ffffff; --sung: #4a37d6; --ok: #1f9d47; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f4f3fb; --surface: #ffffff; --surface-2: #eeecf9; --line: #dcd9ef;
+  --fg: #1a1838; --muted: #5d5a84; --accent: #6553e6; --accent-soft: rgba(101, 83, 230, 0.12);
+  --accent-ink: #ffffff; --sung: #4a37d6; --ok: #1f9d47; color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.kbd { font-family: var(--font-mono); font-size: 0.82em; padding: 0.1em 0.45em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); white-space: nowrap; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+
+/* Top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 24px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--fg); text-decoration: none; }
+.brand svg { width: 30px; height: 30px; }
+.top nav { display: flex; gap: 20px; margin-left: auto; font-size: 14px; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--fg); }
+@media (max-width: 640px) { .top nav a:not(.nav-cta) { display: none; } }
+.nav-cta { color: var(--accent) !important; font-weight: 600; }
+
+/* Hero */
+.hero { padding-block: 64px 72px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+.hero h1 { font-size: clamp(40px, 6vw, 68px); font-weight: 800; letter-spacing: -0.03em; margin-top: 14px; }
+.hero h1 span { color: var(--accent); }
+.hero .lede { color: var(--muted); font-size: 18px; max-width: 34em; margin-top: 18px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid var(--line); color: var(--fg); background: var(--surface); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 26px; font-size: 13px; color: var(--muted); font-family: var(--font-mono); }
+.facts span::before { content: "\25C6"; color: var(--accent); margin-right: 7px; font-size: 9px; vertical-align: 2px; }
+
+/* The menu mock */
+.menu { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px -30px rgba(20, 10, 80, 0.55); display: grid; grid-template-columns: 150px minmax(0, 1fr); height: 440px; font-size: 14px; }
+@media (max-width: 520px) { .menu { grid-template-columns: minmax(0, 1fr); height: auto; } }
+.menu-side { background: var(--surface-2); border-right: 1px solid var(--line); padding: 16px 10px; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 520px) { .menu-side { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); } }
+.menu-side .logo { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; padding: 0 8px 12px; }
+@media (max-width: 520px) { .menu-side .logo { width: 100%; padding-bottom: 6px; } }
+.menu-side .logo svg { width: 22px; height: 22px; }
+.cat { all: unset; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; color: var(--muted); font-size: 13.5px; }
+.cat:hover { color: var(--fg); }
+.cat[aria-selected="true"] { background: var(--accent-soft); color: var(--fg); }
+.cat:focus-visible { outline: 2px solid var(--accent); }
+.cat small { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+.menu-main { display: flex; flex-direction: column; min-width: 0; }
+.menu-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.menu-head strong { font-family: var(--font-display); font-size: 15px; }
+.menu-head .count { color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
+.menu-head input { margin-left: auto; width: 46%; min-width: 0; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; font: inherit; font-size: 13px; }
+.mods { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; display: grid; gap: 4px; align-content: start; }
+@media (max-width: 520px) { .mods { max-height: 380px; } }
+.mod { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 9px 10px; border-radius: 8px; }
+.mod:hover { background: var(--surface-2); }
+.mod b { font-weight: 600; font-size: 13.5px; }
+.mod p { grid-column: 1; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.toggle { all: unset; grid-row: 1 / span 2; grid-column: 2; width: 34px; height: 19px; border-radius: 99px; background: var(--line); position: relative; cursor: pointer; transition: background 0.18s; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; border-radius: 50%; background: var(--fg); transition: transform 0.18s; }
+.toggle[aria-checked="true"] { background: var(--accent); }
+.toggle[aria-checked="true"]::after { transform: translateX(15px); background: var(--accent-ink); }
+.toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; text-align: center; }
+.empty { color: var(--muted); padding: 16px 10px; font-size: 13px; }
+
+/* Sections */
+section.band { padding-block: 72px; border-top: 1px solid var(--line); }
+.section-head { max-width: 640px; display: grid; gap: 10px; margin-bottom: 36px; }
+.section-head h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; letter-spacing: -0.02em; }
+.section-head p { color: var(--muted); }
+
+/* Feature showcase */
+.show { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 820px) { .show { grid-template-columns: minmax(0, 1fr); } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.tile h3 { font-size: 20px; font-weight: 600; }
+.tile > p { color: var(--muted); font-size: 15px; }
+.tile.wide { grid-column: 1 / -1; }
+
+/* Lyric card demo */
+.spot { display: flex; gap: 14px; align-items: center; background: #161e1d; color: #e6e6e6; border-radius: 12px; padding: 14px; }
+.spot .cover { flex: none; width: 58px; height: 58px; border-radius: 8px; background: radial-gradient(circle at 30% 30%, #b9afff, #5a49d6 55%, #1b1640); }
+.spot .meta { min-width: 0; flex: 1; }
+.spot .song { font-weight: 600; font-size: 14px; }
+.spot .artist { font-size: 12.5px; color: #9fb0ad; }
+.spot .bar { height: 3px; background: #2c3b39; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.spot .bar i { display: block; height: 100%; width: 40%; background: #e6e6e6; animation: prog 14s linear infinite; }
+.lyric { font-family: var(--font-display); font-size: clamp(18px, 2.4vw, 24px); font-weight: 600; line-height: 1.35; }
+.lyric .w { color: var(--muted); transition: color 0.25s, text-shadow 0.25s; }
+.lyric .w.on { color: var(--sung); text-shadow: 0 0 14px var(--accent-soft), 0 0 2px var(--accent); }
+.scripts { display: flex; flex-wrap: wrap; gap: 8px; }
+.scripts span { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+@keyframes prog { from { width: 8%; } to { width: 96%; } }
+
+/* Emoji demo */
+.emoji-demo { display: grid; gap: 10px; }
+.emoji-demo label { font-size: 13px; color: var(--muted); }
+.chatline { font-family: var(--font-mono); font-size: 14px; background: rgba(0, 0, 0, 0.55); color: #fff; padding: 10px 12px; border-radius: 6px; min-height: 44px; overflow-wrap: anywhere; }
+.chatline .who { color: #9ad0ff; }
+#emoji-in { width: 100%; font: inherit; font-family: var(--font-mono); font-size: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+
+/* Picture swap demo */
+.swap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.swap div { aspect-ratio: 4 / 3; max-width: 100%; border-radius: 10px; border: 1px solid var(--line); display: flex; align-items: flex-end; padding: 8px; font-size: 12px; font-family: var(--font-mono); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+.swap .s1 { background: linear-gradient(180deg, #2b1f6b, #8b7cf7 70%, #f3c8ff); }
+.swap .s2 { background: linear-gradient(180deg, #06121f, #0f3a4a 60%, #3fd9b0); }
+.swap .s3 { background: linear-gradient(180deg, #ffb36b, #ff6f91 55%, #4b2a7a); }
+
+/* Module categories */
+.cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 960px) { .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cats { grid-template-columns: minmax(0, 1fr); } }
+.cats h3 { font-size: 16px; display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.cats h3 small { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-weight: 400; }
+.cats ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; color: var(--muted); }
+
+/* Install */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; counter-reset: step; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.steps li { counter-increment: step; display: grid; gap: 8px; align-content: start; }
+.steps li::before { content: counter(step); font-family: var(--font-display); font-weight: 700; font-size: 14px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.steps b { font-family: var(--font-display); font-weight: 600; }
+.steps p { color: var(--muted); font-size: 14.5px; }
+
+.versions { margin-top: 44px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.versions table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; }
+.versions th, .versions td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.versions th { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--surface); }
+.versions tr:last-child td { border-bottom: 0; }
+.versions code { font-family: var(--font-mono); font-size: 13px; }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+.pill.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.pill.old { color: var(--muted); background: var(--surface-2); }
+
+/* Fair play */
+.fair { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 820px) { .fair { grid-template-columns: minmax(0, 1fr); } }
+.fair ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.fair li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; color: var(--muted); }
+.fair li::before { content: "\2713"; color: var(--ok); font-weight: 700; }
+.fair li b { color: var(--fg); font-weight: 600; }
+
+footer { border-top: 1px solid var(--line); padding-block: 32px; color: var(--muted); font-size: 13.5px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="15" fill="#111026"/>
+      <path d="M15 17h9.5L32 39.5 39.5 17H49L36.6 48h-9.2z" fill="#8b7cf7"/>
+      <path d="M41 13c5 1 9 4 10 8-3-2-6-3-10-3z" fill="#c9c1ff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Venti Client</a>
+    <nav aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#modules">Modules</a>
+      <a href="#install">Install</a>
+      <a href="#fair-play">Fair play</a>
+      <a class="nav-cta" href="#install">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Fabric mod &middot; Minecraft 1.21.11 &amp; 26.2</div>
+        <h1>Your game, <span>restyled.</span></h1>
+        <p class="lede">Venti is a visual and quality-of-life client for Minecraft. Synced Spotify lyrics on your HUD, any picture or GIF as your sky or totem, hit effects, a 3D avatar and 41 modules in one menu. Everything runs on your side only, so it works on any server and gives no unfair advantage.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="#install">Download 1.1.0</a>
+          <a class="btn" href="#modules">See all modules</a>
+        </div>
+        <div class="facts"><span>Client-side only</span><span>Free &amp; open source (GPL-3.0)</span><span>Menu on <span class="kbd">Right Shift</span></span></div>
+      </div>
+
+      <div>
+        <div class="menu" id="menu">
+          <div class="menu-side" role="tablist" aria-label="Module categories">
+            <div class="logo"><svg aria-hidden="true"><use href="#mark"/></svg>Venti</div>
+          </div>
+          <div class="menu-main">
+            <div class="menu-head">
+              <strong id="cat-title">Visuals</strong><span class="count" id="cat-count"></span>
+              <input id="mod-search" type="search" placeholder="Search modules" aria-label="Search modules">
+            </div>
+            <ul class="mods" id="mods" role="tabpanel"></ul>
+          </div>
+        </div>
+        <p class="menu-note">A working copy of the in-game menu. Click a category or flip a toggle.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Highlights</div>
+        <h2>The parts people notice first</h2>
+        <p>Each one is a module you can turn on, tune and bind to a key from the menu.</p>
+      </div>
+      <div class="show">
+        <article class="tile wide">
+          <h3>Spotify HUD with karaoke lyrics</h3>
+          <p>See what is playing on a card in your HUD. Synced lyrics show on screen or float in the sky, and each word lights up as it is sung. Move the text with sliders, or pick a Video Cover that plays the music video.</p>
+          <div class="spot" aria-hidden="true">
+            <div class="cover"></div>
+            <div class="meta">
+              <div class="song">Open Skies</div>
+              <div class="artist">Example Artist</div>
+              <div class="bar"><i></i></div>
+            </div>
+          </div>
+          <p class="lyric" id="lyric" aria-label="Example lyric line with the sung words highlighted"></p>
+          <div class="scripts" aria-label="Lyric scripts the HUD can draw"><span>English</span><span>한국어</span><span>日本語</span><span>中文</span><span>Български</span></div>
+        </article>
+
+        <article class="tile">
+          <h3>Custom Sky &amp; Custom Totem</h3>
+          <p>Pick any PNG, JPG or animated GIF. Custom Sky wraps it around the whole sky, with spin and day-night shading. Custom Totem swaps the totem texture in your hand, your inventory and the pop animation.</p>
+          <div class="swap" aria-hidden="true"><div class="s1">dusk.gif</div><div class="s2">aurora.png</div><div class="s3">sunset.jpg</div></div>
+        </article>
+
+        <article class="tile">
+          <h3>Emojis in chat</h3>
+          <p>Type a code like <code>:sob:</code> and it is sent as 😭. About 250 codes are built in, and you can add your own.</p>
+          <div class="emoji-demo">
+            <label for="emoji-in">Try it</label>
+            <input id="emoji-in" type="text" value="gg :fire: that clutch was insane :skull:" autocomplete="off" spellcheck="false">
+            <div class="chatline" aria-live="polite"><span class="who">&lt;You&gt;</span> <span id="emoji-out"></span></div>
+          </div>
+        </article>
+
+        <article class="tile">
+          <h3>Hit FX</h3>
+          <p>Particles and custom sounds when your hits land or when you get hit. The volume slider goes up to 500%, past Minecraft's own maximum.</p>
+        </article>
+
+        <article class="tile">
+          <h3>Two menus, your picture</h3>
+          <p>Switch between a sidebar menu and a floating Panels layout. Set your own header and background picture or GIF, and pick the accent color.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="modules">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Modules</div>
+        <h2>Every module, by category</h2>
+        <p>Plus Discord Presence, which shows "Venti Client" and what you are playing on your Discord profile.</p>
+      </div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <section class="band" id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Install</div>
+        <h2>Running in about two minutes</h2>
+        <p>Venti is a Fabric mod. You need Fabric Loader and Fabric API, both free.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Install Fabric</b><p>Get the Fabric installer from fabricmc.net and install it for your Minecraft version.</p></li>
+        <li><b>Add Fabric API</b><p>Put the Fabric API jar for your version into your <code>.minecraft/mods</code> folder.</p></li>
+        <li><b>Add Venti</b><p>Download the Venti jar that matches your version and put it in the same <code>mods</code> folder.</p></li>
+        <li><b>Play</b><p>Launch the Fabric profile and press <span class="kbd">Right Shift</span> to open the menu.</p></li>
+      </ol>
+
+      <div class="versions">
+        <table>
+          <thead><tr><th>Minecraft</th><th>File</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>26.2</td><td><code>venti-1.1.0+mc26.2.jar</code></td><td><span class="pill ok">Supported</span></td><td>Needs Java 25. The menu and HUD need the OpenGL graphics setting.</td></tr>
+            <tr><td>1.21.11</td><td><code>venti-1.1.0+mc1.21.11.jar</code></td><td><span class="pill ok">Supported</span></td><td>Java 21.</td></tr>
+            <tr><td>1.21.6 to 1.21.10</td><td><code>venti-1.0.0+mc1.21.x.jar</code></td><td><span class="pill old">Discontinued</span></td><td>Final builds stay available but get no updates.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/Venti-Client/VentiClient/releases/latest" target="_blank" rel="noopener">Download from GitHub</a>
+        <a class="btn" href="https://github.com/Venti-Client/VentiClient/blob/main/docs/WIKI.md" target="_blank" rel="noopener">Read the wiki</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="fair-play">
+    <div class="wrap fair">
+      <div class="section-head" style="margin-bottom:0">
+        <div class="eyebrow">Fair play</div>
+        <h2>Looks and comfort, never an edge</h2>
+        <p>Venti changes how the game looks and feels on your screen. It does nothing other players or the server could call cheating.</p>
+      </div>
+      <ul>
+        <li><span><b>Client-side only.</b> Nothing to install on the server, and it works on any server that allows Fabric.</span></li>
+        <li><span><b>No combat or movement hacks.</b> No reach, aim help, auto-clicking, fly or speed.</span></li>
+        <li><span><b>No wall vision.</b> Nametags never show through blocks, and there is no ESP or X-ray.</span></li>
+        <li><span><b>Your data stays yours.</b> No telemetry, no ads, no account. Spotify and Discord connect only if you turn those modules on.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Venti Client 1.1.0 &middot; Free and open source under GPL-3.0</span>
+    <span>Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB.</span>
+  </div>
+</footer>
+
+<script>
+const MODULES = {
+  Visuals: [
+    ["Aurora Sky", "A custom sky with stars and an aurora."],
+    ["Block Overlay", "A smooth, animated outline and fill on the block you look at."],
+    ["Color Grading", "Adds color, contrast and a vignette to the world."],
+    ["Custom Crosshair", "Draws a configurable crosshair in place of the vanilla one."],
+    ["Custom FOV", "Changes your field of view beyond the vanilla slider."],
+    ["Custom Glint", "Recolors the enchantment glint and changes its speed and pattern size."],
+    ["Effect Particles", "Stylized particles for totem pops, projectiles and footsteps."],
+    ["Freelook", "Hold the freelook key to look around without turning."],
+    ["Fullbright", "Brightens dark areas."],
+    ["Hand Glow", "Adds a glowing outline to your hand and held item."],
+    ["Jump Circles", "Draws a fading ring where you jump."],
+    ["Low Health Warning", "Flashes the screen edges when your health is low."],
+    ["Motion Blur", "Adds motion blur when you turn."],
+    ["Nametags", "Restyles player nametags with held item, ping and distance. Never shows through walls."],
+    ["No Render", "Hides selected overlays, screen effects and entity renders."],
+    ["Orbit Orbs", "Glowing orbs float around you and leave a trail."],
+    ["Swing Animation", "Changes your first-person swing animation."],
+    ["Swing Speed", "Controls how fast your hand swing plays."],
+    ["Time Changer", "Sets a custom time of day on your screen."],
+    ["Totem Ghost", "A glowing ghost rises when a player pops a totem."],
+    ["Viewmodel", "Moves, rotates and resizes your first-person hands."],
+    ["Viewmodel Arm", "Shows your own arm holding the item in first person."],
+    ["Zoom", "Hold the zoom key to zoom in."]
+  ],
+  Render: [
+    ["Avatar", "Replaces your player model with a 3D character."],
+    ["Custom Sky", "Sets the sky to any picture or animated GIF."],
+    ["Custom Totem", "Sets the totem and its pop animation to any picture or GIF."],
+    ["Hit FX", "Particles and custom sounds when your hits land or you get hit."]
+  ],
+  HUD: [
+    ["FPS Counter", "Your frames per second on a card that matches the Spotify HUD."],
+    ["Hotkeys", "Lists the modules you have bound to a key."],
+    ["HUD", "Info bar, coordinates, module list, potions, armor and cooldowns."],
+    ["Spotify HUD", "What Spotify is playing, with synced lyrics and media keys."]
+  ],
+  Misc: [
+    ["Copy Coords", "Copies the coordinates you look at or stand on with one key."],
+    ["Discord Presence", "Shows Venti Client and what you are playing on Discord."],
+    ["Emojis", "Turns :sob:, :skull:, :fire: and more into emoji in chat."],
+    ["Name Protect", "Shows aliases instead of player names on your screen."],
+    ["Skin Change", "Wear any player's skin. Only you see it."],
+    ["Sprint", "Keeps you sprinting while you move forward."],
+    ["Stream Hider", "Hides your items on screen during screen shares."],
+    ["Theme", "Colors and pictures for the Venti menu."],
+    ["Waypoints", "Per-world waypoints with labels, beams and death points."],
+    ["Weather Notifier", "Shows a toast when it starts raining."]
+  ]
+};
+const ON = new Set(["Spotify HUD", "Hit FX", "Custom Sky", "Freelook", "Zoom", "HUD", "Emojis", "Waypoints", "Block Overlay", "Theme"]);
+
+const side = document.querySelector(".menu-side");
+const list = document.getElementById("mods");
+const title = document.getElementById("cat-title");
+const count = document.getElementById("cat-count");
+const search = document.getElementById("mod-search");
+let current = "Visuals";
+
+for (const cat of Object.keys(MODULES)) {
+  const b = document.createElement("button");
+  b.className = "cat"; b.setAttribute("role", "tab"); b.id = "cat-" + cat.toLowerCase();
+  b.innerHTML = cat + " <small>" + MODULES[cat].length + "</small>";
+  b.addEventListener("click", () => { current = cat; search.value = ""; render(); });
+  side.appendChild(b);
+}
+
+function row(name, desc) {
+  const li = document.createElement("li"); li.className = "mod";
+  const b = document.createElement("b"); b.textContent = name;
+  const t = document.createElement("button"); t.className = "toggle"; t.setAttribute("role", "switch");
+  t.setAttribute("aria-label", name); t.setAttribute("aria-checked", ON.has(name) ? "true" : "false");
+  t.addEventListener("click", () => { const on = !ON.has(name); on ? ON.add(name) : ON.delete(name); t.setAttribute("aria-checked", String(on)); });
+  const p = document.createElement("p"); p.textContent = desc;
+  li.append(b, t, p); return li;
+}
+
+function render() {
+  const q = search.value.trim().toLowerCase();
+  side.querySelectorAll(".cat").forEach(b => b.setAttribute("aria-selected", String(!q && b.id === "cat-" + current.toLowerCase())));
+  let items;
+  if (q) {
+    items = Object.values(MODULES).flat().filter(([n, d]) => (n + " " + d).toLowerCase().includes(q));
+    title.textContent = "Search";
+  } else {
+    items = MODULES[current]; title.textContent = current;
+  }
+  count.textContent = items.length + (items.length === 1 ? " module" : " modules");
+  list.replaceChildren(...items.map(([n, d]) => row(n, d)));
+  if (!items.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "No module matches that search."; list.append(li); }
+}
+search.addEventListener("input", render);
+render();
+
+// Category lists further down
+const cats = document.getElementById("cats");
+for (const [cat, mods] of Object.entries(MODULES)) {
+  const div = document.createElement("div");
+  div.innerHTML = "<h3>" + cat + " <small>" + mods.length + "</small></h3>";
+  const ul = document.createElement("ul");
+  mods.forEach(([n]) => { const li = document.createElement("li"); li.textContent = n; ul.append(li); });
+  div.append(ul); cats.append(div);
+}
+
+// Karaoke lyric: an original example line, words light up one after another.
+const words = "Follow the wind wherever it goes, every word we sing".split(" ");
+const lyric = document.getElementById("lyric");
+words.forEach((w, i) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; lyric.append(s); if (i < words.length - 1) lyric.append(" "); });
+const spans = lyric.querySelectorAll(".w");
+let sung = 4;
+function paint() { spans.forEach((s, i) => s.classList.toggle("on", i < sung)); }
+paint();
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(() => { sung = sung >= spans.length + 2 ? 0 : sung + 1; paint(); }, 520);
+}
+
+// Emoji converter, same rule as the mod: :code: with letters, digits, _ + -
+const EMOJI = { sob: "😭", skull: "💀", fire: "🔥", heart: "❤️", joy: "😂", sparkles: "✨", eyes: "👀", pray: "🙏", thumbsup: "👍", "+1": "👍", wave: "👋", clap: "👏", sunglasses: "😎", thinking: "🤔", crown: "👑", gem: "💎", star: "⭐", rocket: "🚀", tada: "🎉", wind: "🌬️", sword: "🗡️", shield: "🛡️", trophy: "🏆", smile: "😄", cry: "😢", angry: "😠", rofl: "🤣", wink: "😉", moai: "🗿", "100": "💯", gg: "🤝", pickaxe: "⛏️", heart_eyes: "😍", sweat_smile: "😅", ok_hand: "👌", muscle: "💪", ghost: "👻", zap: "⚡" };
+const inp = document.getElementById("emoji-in");
+const out = document.getElementById("emoji-out");
+function convert() { out.textContent = inp.value.replace(/:([a-z0-9_+\-]{1,32}):/g, (m, k) => EMOJI[k] || m); }
+inp.addEventListener("input", convert);
+convert();
+</script>
+
+</body>
+</html>
