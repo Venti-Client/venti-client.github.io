@@ -229,7 +229,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: 
       <div>
         <div class="eyebrow">Fabric mod &middot; Minecraft 1.21.11</div>
         <h1>Your game, <span>restyled.</span></h1>
-        <p class="lede">Venti is a visual and quality-of-life client for Minecraft. Synced Spotify lyrics on your HUD, any picture or GIF as your sky or totem, hit effects, 3D avatars and 60 modules in one menu. Everything runs on your side only, so it works on any server and gives no unfair advantage.</p>
+        <p class="lede">Venti is a visual and quality-of-life client for Minecraft. Synced Spotify lyrics on your HUD, any picture or GIF as your sky or totem, hit effects, 3D avatars and 69 modules in one menu. Everything runs on your side only, so it works on any server and gives no unfair advantage.</p>
         <div class="cta-row">
           <a class="btn primary" href="#install">Download 1.3.0</a>
           <a class="btn" href="#modules">See all modules</a>
@@ -381,7 +381,7 @@ const MODULES = {
     ["Aurora Sky", "A custom sky with stars and an aurora."],
     ["Block Overlay", "A smooth, animated outline and fill on the block you look at."],
     ["Color Grading", "Adds color, contrast and a vignette to the world."],
-    ["Custom Crosshair", "Draws a configurable crosshair in place of the vanilla one."],
+    ["Custom Crosshair", "14 presets, color swatches, cooldown indicators, or your own crisp picture or GIF crosshair."],
     ["Custom FOV", "Changes your field of view beyond the vanilla slider."],
     ["Custom Glint", "Recolors the enchantment glint and changes its speed and pattern size."],
     ["Effect Particles", "Stylized particles for totem pops, projectiles and footsteps."],
@@ -390,6 +390,7 @@ const MODULES = {
     ["Hand Glow", "Adds a glowing outline to your hand and held item."],
     ["Hide Armor", "Hides armor so you see skins, and shows it as plain icons in nametags."],
     ["Motion Blur", "Adds motion blur when you turn."],
+    ["Nametag Badges", "Put your own picture or animated GIF badge in the nametags of players you choose."],
     ["Nametags", "Restyles player nametags with held item, ping and distance. Never shows through walls."],
     ["No Render", "Hides selected overlays, screen effects and entity renders."],
     ["Player Glow", "Outlines around players, friends in their own color. Never through walls."],
@@ -404,7 +405,7 @@ const MODULES = {
   Render: [
     ["Avatar", "Replaces your player model with a 3D character."],
     ["Custom Sky", "Sets the sky to any picture or animated GIF."],
-    ["Custom Totem", "Sets the totem and its pop animation to any picture or GIF."],
+    ["Custom Totem", "Sets the totem and its pop animation to any picture or animated GIF."],
     ["Hit FX", "Particles and custom sounds when your hits land or you get hit."],
     ["Kill Effects", "Lightning, a flying pig, kill text and more where a player dies. Only you see it."],
     ["Block Breaking", "A box grows on the block you mine, with an optional percent ring."],
@@ -415,13 +416,17 @@ const MODULES = {
     ["Hit Markers", "A marker around your crosshair when your hit lands, with crit and kill colors."],
     ["Low Fire", "A smaller, see-through burning overlay."],
     ["Low Shield", "Lowers your shield in first person."],
-    ["Shield & Totem Status", "Icons or rings for players you can see who are blocking or holding a totem."]
+    ["Shield & Totem Status", "Icons or rings for players you can see who are blocking or holding a totem."],
+    ["Small Totem", "A smaller totem pop animation and a smaller totem in your hand."]
   ],
   HUD: [
     ["FPS Counter", "Your FPS on a pill with a live graph, or the original card."],
     ["Hotkeys", "Lists the modules you have bound to a key, with lit keycaps for the ones that are on."],
     ["HUD", "Module list, potions, armor and item cooldowns, with an optional moving gradient."],
+    ["Armor Alerts", "A notification when your armor or elytra gets low on durability."],
+    ["Food Preview", "Shows how much the food you're holding will refill on your hunger bar."],
     ["Killstreak", "A popup with your kill streak after each kill, with your own wording, colors and effects."],
+    ["Session Stats", "Kills, deaths, K/D, streak and playtime for this session on a HUD card."],
     ["Toggle Notifications", "A small notification when you toggle a module, in five styles."],
     ["Word Alert", "A popup and a ding when chat contains one of your words."],
     ["Mentions", "A popup and a ding when someone says your name or one of your nicknames in chat."],
@@ -441,8 +446,12 @@ const MODULES = {
     ["Staff Helper", "For server staff: flags slurs and serious threats in chat with ready-to-copy commands."],
     ["Stream Hider", "Hides your items on screen during screen shares."],
     ["Theme", "Colors and pictures for the Venti menu."],
-    ["Venti Ranks", "Rank tags with gradients next to Venti players in whispers."],
-    ["Waypoints", "Per-world waypoints with labels, beams and death points."],
+    ["Venti Ranks", "Rank tags with gradients in chat, nametags, tab and whispers."],
+    ["Waypoints", "Per-world waypoints with labels, beams and death points. Click coordinates in chat to add them."],
+    ["Chat Format", "Presets and your own rules for how chat looks, with a live preview."],
+    ["Custom Ranks", "Your own private rank tags with gradients for any player."],
+    ["Screenshot Plus", "Copies screenshots to your clipboard, hides the HUD for the shot and shows a preview."],
+    ["Word Counter", "Counts and logs every time someone says your chosen words."],
     ["Weather Notifier", "Shows a toast when it starts raining."]
   ]
 };
